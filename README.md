@@ -1,15 +1,15 @@
-<p align="center"><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/profile-scan.svg" width="100%" alt="Profile scan: Eduardo Morishita"/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/profile-scan.svg?v=2" width="100%" alt="Profile scan: Eduardo Morishita"/></p>
 
 <p align="center">
   <a href="https://www.linkedin.com/in/eduardo-silva-morishita-268a89316/"><img src="https://img.shields.io/badge/LinkedIn-0A1A17?style=for-the-badge&logo=linkedin&logoColor=2DD4BF" alt="LinkedIn"/></a>
   <a href="mailto:edu.mori@hotmail.com"><img src="https://img.shields.io/badge/Email-0A1A17?style=for-the-badge&logo=gmail&logoColor=2DD4BF" alt="Email"/></a>
 </p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-about.svg" width="100%" alt="About"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-about.svg?v=2" width="100%" alt="About"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/about.svg" width="100%" alt="I am the co-founder and front-end developer at Kronos, a startup building software that unifies scheduling platforms into one place. I work mainly with Next.js and TypeScript and, when a project needs it, also build back-end services with Java and Spring Boot. Outside Kronos, I build landing pages and company websites as a freelancer, from layout to deployment on Vercel. I am studying Software Engineering."/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/about.svg?v=2" width="100%" alt="I am the co-founder and front-end developer at Kronos, a startup building software that unifies scheduling platforms into one place. I work mainly with Next.js and TypeScript and, when a project needs it, also build back-end services with Java and Spring Boot. Outside Kronos, I build landing pages and company websites as a freelancer, from layout to deployment on Vercel. I am studying Software Engineering."/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-projects.svg" width="100%" alt="Projects"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-projects.svg?v=2" width="100%" alt="Projects"/></p>
 
 Click a project name to see its details.
 
@@ -67,17 +67,17 @@ Installer for ZeroStackLabs, written in PowerShell.
 🔗 [Repository](https://github.com/EduMoridev/zsl-install)
 </details>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-stack.svg" width="100%" alt="Stack"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-stack.svg?v=2" width="100%" alt="Stack"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/stack.svg" width="100%" alt="Stack: front-end, back-end, systems, IDEs and tools"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/stack.svg?v=2" width="100%" alt="Stack: front-end, back-end, systems, IDEs and tools"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-activity.svg" width="100%" alt="Activity"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-activity.svg?v=2" width="100%" alt="Activity"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/activity.svg" width="100%" alt="Contribution activity over the last year"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/activity.svg?v=2" width="100%" alt="Contribution activity over the last year"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-contact.svg" width="100%" alt="Contact"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-contact.svg?v=2" width="100%" alt="Contact"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/contact.svg" width="100%" alt="Open to junior developer or software engineer roles, full-time (CLT) or contract (PJ). Reach me on LinkedIn or by email: edu.mori@hotmail.com"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/contact.svg?v=2" width="100%" alt="Open to junior developer or software engineer roles, full-time (CLT) or contract (PJ). Reach me on LinkedIn or by email: edu.mori@hotmail.com"/></p>
 
 <p>
   <a href="https://www.linkedin.com/in/eduardo-silva-morishita-268a89316/"><img src="https://img.shields.io/badge/Connect%20on%20LinkedIn-0A1A17?style=for-the-badge&logo=linkedin&logoColor=2DD4BF" alt="LinkedIn"/></a>
