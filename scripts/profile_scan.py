@@ -1,17 +1,17 @@
 """
-profile_scan.py: gera todos os painéis SVG do README no mesmo estilo (terminal verde neon).
+profile_scan.py: generates all README SVG panels in the same style (neon green terminal).
 
-Arquivos gerados em --outdir (padrão: dist/):
-  header.svg          nome grande em matriz de caracteres
-  card.svg            cartão com avatar, nome, cargo e tecnologias
-  profile-scan.svg    avatar em ASCII + painel SYSTEM.INFO
-  stack.svg           tecnologias separadas em front, back, IDEs e ferramentas
-  activity.svg        gráfico de contribuições do último ano
-  title-*.svg         títulos das seções
+Files written to --outdir (default: dist/):
+  header.svg          large name in a character matrix
+  card.svg            card with avatar, name, role and technologies
+  profile-scan.svg    ASCII avatar + SYSTEM.INFO panel
+  stack.svg           technologies grouped by front-end, back-end, systems, IDEs and tools
+  activity.svg        contribution graph for the last year
+  title-*.svg         section titles
 
-Uso:
+Usage:
   python scripts/profile_scan.py --outdir dist
-  python scripts/profile_scan.py --outdir preview --avatar foto.png   # teste local
+  python scripts/profile_scan.py --outdir preview --avatar photo.png   # local test
 """
 
 import argparse
@@ -25,80 +25,80 @@ from xml.sax.saxutils import escape
 
 from PIL import Image, ImageEnhance, ImageOps
 
-# ============================== CONFIGURAÇÃO ==============================
+# ============================== CONFIGURATION ==============================
 USERNAME = "EduMoridev"
-HEADER_NAME = "EDUARDO"            # texto grande do topo (A-Z, 0-9, espaço, - . / :)
+HEADER_NAME = "EDUARDO"            # large header text (A-Z, 0-9, space, - . / :)
 
 NAME = "Eduardo Morishita"
-ROLE = "Desenvolvedor Front-end | Co-founder da Kronos"
-CARD_PILLS = ["Next.js", "TypeScript", "React", "Spring Boot"]
+ROLE = "Front-end Developer | Co-founder at Kronos"
+CARD_PILLS = ["Next.js", "TypeScript", "Spring Boot", "Rust"]
 
 STACK = [
-    ("FRONT-END", ["Next.js", "TypeScript", "React", "Tailwind CSS", "JavaScript", "HTML", "CSS"]),
-    ("BACK-END", ["Java", "Spring Boot", "Node.js", "API REST"]),
+    ("FRONT-END", ["Next.js", "TypeScript", "React", "Vite", "Tailwind CSS", "JavaScript", "HTML", "CSS"]),
+    ("BACK-END", ["Java", "Spring Boot", "Node.js", "REST API"]),
+    ("SYSTEMS", ["Rust", "C", "PowerShell", "Python"]),
     ("IDEs", ["VS Code", "Visual Studio", "IntelliJ IDEA", "PyCharm", "Cursor", "Antigravity"]),
-    ("FERRAMENTAS", ["Git", "GitHub", "GitHub Actions", "Docker", "Maven", "Vercel",
-                     "Figma", "Apidog", "Miro", "Trello", "Metodologia ágil"]),
+    ("TOOLS", ["Git", "GitHub", "GitHub Actions", "Docker", "Maven", "Vercel",
+               "Figma", "Apidog", "Miro", "Trello", "Agile methodology"]),
 ]
 
-# Candidatos a entrar na lista acima. Só adicione o que você sabe explicar numa
-# entrevista: o recrutador técnico abre justamente o que está em destaque.
+# Candidates for the list above. Only add what you can explain in an interview:
+# technical recruiters ask about whatever is highlighted.
 #
 # BACK-END   PostgreSQL, MySQL, JPA, Hibernate, JWT, Spring Security
-#            (banco de dados é a maior lacuna da lista hoje: a Kronos guarda
-#            agendamentos em algum lugar, e isso é a primeira pergunta de
-#            quem contrata para back-end)
-# TESTES     JUnit, Jest, Vitest, Testing Library
-#            (poucos juniores escrevem teste; quem escreve se destaca)
-# FERRAMENTAS  Linux, Postman, Insomnia, Scrum, Kanban
-#            ("Scrum" ou "Kanban" diz mais que "Metodologia ágil")
+#            (databases are the biggest gap today: Kronos stores bookings somewhere,
+#            and that is the first question back-end recruiters ask)
+# TESTING    JUnit, Jest, Vitest, Testing Library
+#            (few juniors write tests; those who do stand out)
+# TOOLS      Linux, Postman, Insomnia, Scrum, Kanban
+#            ("Scrum" or "Kanban" says more than "Agile methodology")
 
-# Painel SYSTEM.INFO do scan. "{repos}" vem da API do GitHub.
+# SYSTEM.INFO panel of the scan. "{repos}" comes from the GitHub API.
 INFO = [
     ("Subject",   "Eduardo Morishita"),
     ("Handle",    "@EduMoridev"),
     ("Role",      "Front-end Dev | Co-founder"),
     ("Company",   "Kronos"),
-    ("Stack",     "Next.js · Java · C#"),
-    ("Education", "Eng. de Software"),
+    ("Stack",     "Next.js · Java · Rust"),
+    ("Education", "Software Eng. (student)"),
     ("Repos",     "{repos} public"),
     ("Status",    "Open to work · Junior"),
     ("Contact",   "edu.mori@hotmail.com"),
 ]
 
-SECTION_TITLES = ["SOBRE", "PROJETOS", "STACK", "ATIVIDADE", "CONTATO"]
+SECTION_TITLES = ["ABOUT", "PROJECTS", "STACK", "ACTIVITY", "CONTACT"]
 
-# Blocos de texto que aparecem sendo digitados, letra por letra.
-# Cada item: nome do arquivo -> (comando do terminal, linhas).
-# Linha vazia ("") vira um espaço em branco. Cuidado com o tamanho: cada linha
-# cabe cerca de 88 caracteres. Se passar disso, o texto sai cortado.
+# Text blocks shown being typed out, letter by letter.
+# Each item: file name -> (terminal command, lines).
+# An empty line ("") becomes a blank line. Each line fits about 88 characters;
+# longer text gets cut off.
 TYPED = {
     "about.svg": (
-        "cat sobre.txt",
+        "cat about.txt",
         [
-            "Sou co-founder e desenvolvedor front-end da Kronos, uma startup que está criando",
-            "um software para unificar plataformas de agendamento.",
+            "I am the co-founder and front-end developer at Kronos, a startup building software",
+            "that unifies scheduling platforms into one place.",
             "",
-            "Trabalho principalmente com Next.js e TypeScript e, quando o projeto precisa,",
-            "também desenvolvo no back-end com Java e Spring Boot.",
+            "I work mainly with Next.js and TypeScript. When a project needs it, I also build",
+            "back-end services with Java and Spring Boot.",
             "",
-            "Fora da Kronos, faço landing pages e sites institucionais como freelancer,",
-            "cuidando do layout até o deploy na Vercel. Estou cursando Engenharia de Software.",
+            "Outside Kronos, I build landing pages and company websites as a freelancer,",
+            "from layout to deployment on Vercel. I am studying Software Engineering.",
         ],
     ),
     "contact.svg": (
-        "./contato --disponibilidade",
+        "./contact --availability",
         [
-            "Estou disponível para vagas de desenvolvedor ou engenheiro de software júnior, CLT ou PJ.",
-            "Me chame no LinkedIn ou por e-mail: edu.mori@hotmail.com",
+            "Open to junior developer or software engineer roles, full-time (CLT) or contract (PJ).",
+            "Reach me on LinkedIn or by email: edu.mori@hotmail.com",
         ],
     ),
 }
-TYPE_SPEED = 0.013   # segundos por caractere. Menor = digita mais rápido.
+TYPE_SPEED = 0.013   # seconds per character. Lower = faster typing.
 
-SHOW_CONTRIBUTION_COUNT = False   # mostra "N contribuições" no painel de atividade
+SHOW_CONTRIBUTION_COUNT = False   # shows "N contributions" in the activity panel
 
-# Scan do avatar
+# Avatar scan
 MODE = "ascii"            # "ascii" ou "pixel"
 GRID = 56
 INVERT = False
@@ -175,12 +175,12 @@ def load_avatar(path):
     if path:
         return Image.open(path)
     if os.path.exists(LOCAL_AVATAR):
-        print(f"usando {LOCAL_AVATAR}")
+        print(f"using {LOCAL_AVATAR}")
         return Image.open(LOCAL_AVATAR)
     try:
         return Image.open(io.BytesIO(http_get(f"https://github.com/{USERNAME}.png?size=256")))
     except Exception as e:
-        print(f"::warning::avatar não baixou ({e}); usando imagem de fallback")
+        print(f"::warning::avatar download failed ({e}); using fallback image")
         return Image.radial_gradient("L").resize((256, 256))
 
 
@@ -197,7 +197,7 @@ def fetch_contributions():
     try:
         html = http_get(f"https://github.com/users/{USERNAME}/contributions").decode("utf-8", "ignore")
     except Exception as e:
-        print(f"::warning::contribuições não baixaram ({e})")
+        print(f"::warning::contributions download failed ({e})")
         return [[0] * 7 for _ in range(53)], None
     cells = {}
     for m in re.finditer(r'<td[^>]*id="contribution-day-component-(\d)-(\d+)"[^>]*data-level="(\d)"', html):
@@ -419,15 +419,15 @@ def build_activity(grid, total):
             filt = ' filter="url(#softglow)"' if lvl >= 2 else ""
             cells.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{cell}" height="{cell}" rx="2.5" fill="{colors[lvl]}" opacity="0"{filt}>{anim}</rect>')
     legend = "".join(f'<rect x="{W - 128 + i * 15}" y="59" width="11" height="11" rx="2" fill="{c}"/>' for i, c in enumerate(colors))
-    sub = f"{total} contribuições no último ano" if (SHOW_CONTRIBUTION_COUNT and total) else "último ano no GitHub"
+    sub = f"{total} contributions in the last year" if (SHOW_CONTRIBUTION_COUNT and total) else "last year on GitHub"
     body = frame(h) + f"""
 <text x="36" y="52" fill="#f0fdfa" font-family="{SANS}" font-size="22" font-weight="800" filter="url(#softglow)">Contribution Activity</text>
 <text x="36" y="72" fill="{ACCENT}" font-family="{SANS}" font-size="13" font-weight="600">{escape(sub)}</text>
-<text x="{W - 134}" y="68" text-anchor="end" fill="{MUTED}" font-family="{MONO}" font-size="10">menos</text>{legend}
-<text x="{W - 46}" y="68" fill="{MUTED}" font-family="{MONO}" font-size="10">mais</text>
+<text x="{W - 134}" y="68" text-anchor="end" fill="{MUTED}" font-family="{MONO}" font-size="10">less</text>{legend}
+<text x="{W - 46}" y="68" fill="{MUTED}" font-family="{MONO}" font-size="10">more</text>
 {''.join(cells)}
 <rect width="{W}" height="{h}" rx="16" fill="url(#crt)"/>"""
-    return svg(h, body, "Atividade de contribuições")
+    return svg(h, body, "Contribution activity")
 
 
 def build_scan(avatar, repos):
@@ -503,13 +503,13 @@ def build_scan(avatar, repos):
 <text x="{RX + RW - 16}" y="{RY + 22}" text-anchor="end" fill="{ACCENT}" font-family="{MONO}" font-size="11">● LIVE</text>
 <g font-family="{MONO}">{''.join(rows)}{cursor}</g>
 <rect width="{W}" height="{H}" rx="16" fill="url(#crt)"/>"""
-    return svg(H, body, f"Profile scan de {NAME}")
+    return svg(H, body, f"Profile scan of {NAME}")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--outdir", default="dist")
-    ap.add_argument("--avatar", help="imagem local, para testar sem internet")
+    ap.add_argument("--avatar", help="local image, to test without internet")
     args = ap.parse_args()
     os.makedirs(args.outdir, exist_ok=True)
 

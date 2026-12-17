@@ -5,65 +5,81 @@
   <a href="mailto:edu.mori@hotmail.com"><img src="https://img.shields.io/badge/Email-0A1A17?style=for-the-badge&logo=gmail&logoColor=2DD4BF" alt="Email"/></a>
 </p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-sobre.svg" width="100%" alt="Sobre"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-about.svg" width="100%" alt="About"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/about.svg" width="100%" alt="Sou co-founder e desenvolvedor front-end da Kronos, uma startup que está criando um software para unificar plataformas de agendamento. Trabalho principalmente com Next.js e TypeScript e, quando o projeto precisa, também desenvolvo no back-end com Java e Spring Boot. Fora da Kronos, faço landing pages e sites institucionais como freelancer, cuidando do layout até o deploy na Vercel. Estou cursando Engenharia de Software."/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/about.svg" width="100%" alt="I am the co-founder and front-end developer at Kronos, a startup building software that unifies scheduling platforms into one place. I work mainly with Next.js and TypeScript and, when a project needs it, also build back-end services with Java and Spring Boot. Outside Kronos, I build landing pages and company websites as a freelancer, from layout to deployment on Vercel. I am studying Software Engineering."/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-projetos.svg" width="100%" alt="Projetos"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-projects.svg" width="100%" alt="Projects"/></p>
 
-Clique no nome de um projeto para ver os detalhes.
+Click a project name to see its details.
 
 <details open>
-<summary><b>Kronos</b>: unificação de plataformas de agendamento · <code>Next.js</code> <code>TypeScript</code></summary>
+<summary><b>Kronos</b>: unified scheduling platform · <code>Next.js</code> <code>TypeScript</code> <code>REST API</code></summary>
 <br>
 
-A Kronos reúne num só lugar as plataformas de agendamento de reuniões, para que quem usa mais de uma não precise lidar com a incompatibilidade entre elas.
+Kronos brings several meeting-scheduling platforms together in one place, so people who use more than one do not have to deal with the incompatibilities between them.
 
-Sou co-founder e desenvolvi todo o front-end do produto. Também participei da construção da API REST.
-
-O maior desafio técnico foi a incompatibilidade entre o método de validação que adotamos e as bibliotecas que o projeto já usava. <!-- TODO: diga qual validação, quais bibliotecas e como vocês resolveram -->
+I am the co-founder and built the entire front end of the product. I also contributed to the REST API.
 </details>
 
 <details>
-<summary><b>UsantoosFps</b>: site para um serviço de otimização de PC para jogos · <code>Freelance</code> <code>Vercel</code></summary>
+<summary><b>UsantossFps</b>: website for a PC and mobile game optimization service · <code>Freelance</code> <code>Next.js</code> <code>TypeScript</code> <code>Vercel</code></summary>
 <br>
 
-Site comercial de um cliente que vende otimização de PC e celular para jogos. Fiz o projeto sozinho, do design à implementação do front-end, e publiquei na Vercel. O site está no ar e o cliente já usa.
+Commercial website for a client who sells PC and mobile game optimization. I built the project on my own, from design to front-end implementation, and deployed it on Vercel. The site is live and already in use by the client.
 
-🔗 <!-- TODO: https://SEU-LINK.vercel.app -->
+🔗 [Repository](https://github.com/EduMoridev/UsantossFps)
 </details>
 
 <details>
-<summary><b>Spring Auth</b>: autenticação com Spring Boot e Next.js · <code>Java</code> <code>Spring Boot</code> <code>Next.js</code></summary>
+<summary><b>Spring Auth</b>: authentication with Spring Boot and Next.js · <code>Java</code> <code>Spring Boot</code> <code>Next.js</code></summary>
 <br>
 
-Fluxo de autenticação dividido em dois repositórios: uma API em Spring Boot e um front-end em Next.js. Uso este projeto para aprofundar Java e o desenvolvimento de APIs REST.
+Authentication flow split across two repositories: a Spring Boot API and a Next.js front end. I use this project to deepen my Java and REST API development skills.
 
-🔗 [Front-end](https://github.com/EduMoridev/spring-auth-api) · [API em Java](https://github.com/EduMoridev/spring-auth-api.Java)
+🔗 [Front-end](https://github.com/EduMoridev/spring-auth-api) · [Java API](https://github.com/EduMoridev/spring-auth-api.Java)
 </details>
 
 <details>
-<summary><b>Calculadora Penal Fronteira</b> · <code>Next.js</code> <code>JavaScript</code></summary>
+<summary><b>Penal Fronteira Calculator</b> · <code>Next.js</code> <code>JavaScript</code></summary>
 <br>
 
-Aplicação que recebe os dados informados pelo usuário e calcula o resultado em tempo real, sem depender de servidor. Com ela aprendi a tratar entradas do usuário e a escrever a lógica de cálculo do zero.
+Client-side calculator for penal code sentences on FiveM roleplay servers. It takes the user's input and computes the result in real time, with no server dependency. Building it taught me how to handle user input and write the calculation logic from scratch.
 
-🔗 [Repositório](https://github.com/EduMoridev/CalculadoraPenalFronteira)
+🔗 [Repository](https://github.com/EduMoridev/CalculadoraPenalFronteira)
+</details>
+
+<details>
+<summary><b>Store Inventory</b>: command-line product catalog · <code>C</code></summary>
+<br>
+
+Command-line product catalog for a store, written in C. Products are persisted to text files with CSV export, built with structs, pointers and Bubble Sort.
+
+🔗 [Repository](https://github.com/EduMoridev/store-inventory-c)
+</details>
+
+<details>
+<summary><b>ZSL Installer</b>: installer for ZeroStackLabs · <code>PowerShell</code></summary>
+<br>
+
+Installer for ZeroStackLabs, written in PowerShell.
+
+🔗 [Repository](https://github.com/EduMoridev/zsl-install)
 </details>
 
 <p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-stack.svg" width="100%" alt="Stack"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/stack.svg" width="100%" alt="Stack: front-end, back-end, IDEs e ferramentas"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/stack.svg" width="100%" alt="Stack: front-end, back-end, systems, IDEs and tools"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-atividade.svg" width="100%" alt="Atividade"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-activity.svg" width="100%" alt="Activity"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/activity.svg" width="100%" alt="Atividade de contribuições no último ano"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/activity.svg" width="100%" alt="Contribution activity over the last year"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-contato.svg" width="100%" alt="Contato"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/title-contact.svg" width="100%" alt="Contact"/></p>
 
-<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/contact.svg" width="100%" alt="Estou disponível para vagas de desenvolvedor ou engenheiro de software júnior, CLT ou PJ. Me chame no LinkedIn ou por e-mail: edu.mori@hotmail.com"/></p>
+<p><img src="https://raw.githubusercontent.com/EduMoridev/EduMoridev/output/contact.svg" width="100%" alt="Open to junior developer or software engineer roles, full-time (CLT) or contract (PJ). Reach me on LinkedIn or by email: edu.mori@hotmail.com"/></p>
 
 <p>
-  <a href="https://www.linkedin.com/in/eduardo-silva-morishita-268a89316/"><img src="https://img.shields.io/badge/Conectar%20no%20LinkedIn-0A1A17?style=for-the-badge&logo=linkedin&logoColor=2DD4BF" alt="LinkedIn"/></a>
+  <a href="https://www.linkedin.com/in/eduardo-silva-morishita-268a89316/"><img src="https://img.shields.io/badge/Connect%20on%20LinkedIn-0A1A17?style=for-the-badge&logo=linkedin&logoColor=2DD4BF" alt="LinkedIn"/></a>
   <a href="mailto:edu.mori@hotmail.com"><img src="https://img.shields.io/badge/edu.mori@hotmail.com-0A1A17?style=for-the-badge&logo=gmail&logoColor=2DD4BF" alt="edu.mori@hotmail.com"/></a>
 </p>
