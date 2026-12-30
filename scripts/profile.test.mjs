@@ -1,7 +1,7 @@
 // Run with: node --test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseCalendar, snakePath } from "./profile.mjs";
+import { build, parseCalendar, snakePath } from "./profile.mjs";
 
 const days = Array.from({ length: 371 }, (_, i) => ({
   week: Math.floor(i / 7),
@@ -23,4 +23,16 @@ test("the calendar parser reads GitHub's markup and refuses a page without it", 
   const td = '<td tabindex="0" data-date="2026-01-04" id="contribution-day-component-0-1" data-level="3" role="gridcell" class="ContributionCalendar-day"></td>';
   assert.deepEqual(parseCalendar(td), [{ week: 1, day: 0, level: 3, date: "2026-01-04" }]);
   assert.throws(() => parseCalendar("<html></html>"));
+});
+
+const files = build({ avatar: "data:,", days, repos: 15, sites: 3, languages: [["TypeScript", 900], ["C", 5]] });
+
+test("panels are complete and greyscale only", () => {
+  for (const [name, content] of Object.entries(files)) {
+    assert.doesNotMatch(content, /NaN|undefined/, name);
+    for (const [, hex] of content.matchAll(/[":]#([0-9a-f]{3}(?:[0-9a-f]{3})?)\b/gi)) {
+      const [r, g, b] = hex.length === 3 ? hex : hex.match(/../g);
+      assert.ok(r === g && g === b, `${name} uses #${hex}`);
+    }
+  }
 });

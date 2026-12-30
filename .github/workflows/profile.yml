@@ -18,14 +18,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Gerar painéis
         run: |
-          pip install pillow
-          python scripts/profile_scan.py --outdir dist
+          node --test
+          node scripts/profile.mjs dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
