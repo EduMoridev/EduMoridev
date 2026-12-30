@@ -64,6 +64,10 @@ const STACK = [
 const CONTACT = ["Open to junior developer or software engineer roles,", "full-time (CLT) or contract (PJ).", "Reach me on LinkedIn or by email."];
 const BUTTONS = ["PORTFOLIO", "LINKEDIN", "EMAIL"]; // btn-<name>.svg; the links live in README.md
 
+// Repositories left out of the language bars: this generator, and one that has its
+// .next build committed (13 MB of generated JavaScript). Remove it from here once that folder is gone.
+const SKIP_LANGUAGES = [USERNAME, "CalculadoraPenalFronteira"];
+
 // Palette: greys only.
 const BG = "#0a0a0a";
 const OFF = "#1f1f1f"; // LED turned off
@@ -274,6 +278,33 @@ function stack() {
   return svg(h, css, body + border(h), STACK.map(([label, items]) => `${label}: ${items.join(", ")}`).join(". "));
 }
 
+// Rolling counters plus the languages of the public repositories, by bytes of code.
+function numbers({ repos, sites, languages }) {
+  const h = 330, pitch = 9, y = 146, digitH = 10 * pitch, tile = 134;
+  const total = languages.reduce((sum, [, bytes]) => sum + bytes, 0);
+  const digits = Array.from({ length: 10 }, (_, d) => leds(textRows(String(d)), 0, d * digitH, pitch)).join("");
+  let body = `<defs><g id="digits">${digits}</g></defs>` + heading("04", "NUMBERS");
+  [["REPOS", repos], ["LANGUAGES", languages.length], ["SITES LIVE", sites]].forEach(([label, value], i) => {
+    const x = PAD + i * tile;
+    [...String(value).padStart(2, "0")].forEach((digit, k) => {
+      const dx = x + k * 6 * pitch;
+      body += board(`d${i}${k}`, dx, y, 5, 7, pitch) + `<svg x="${dx}" y="${y}" width="${5 * pitch}" height="${7 * pitch}">` +
+        `<g class="roll" style="--y:${-digit * digitH}px;transform:translateY(${-digit * digitH}px);animation-delay:${n(i * 0.35 + k * 0.18)}s"><use href="#digits"/></g></svg>`;
+    });
+    body += mono(label, x, y + 7 * pitch + 36, 17, MUTED);
+  });
+  const dots = 20, bp = 9, x0 = 474;
+  languages.slice(0, 6).forEach(([name, bytes], i) => {
+    const share = (bytes / total) * 100, by = 112 + i * 33, lit = Math.max(1, Math.round((share / 100) * dots));
+    body += mono(name.slice(0, 11), x0, by + 14, 17, INK) + board(`l${i}`, x0 + 122, by, dots, 2, bp) +
+      leds(["#".repeat(lit), "#".repeat(lit)], x0 + 122, by, bp, { cls: "fill", step: 0.06, phase: i * 0.15 }) +
+      mono(share < 1 ? " <1%" : `${Math.round(share)}%`.padStart(4), W - PAD - 34, by + 14, 17, MUTED);
+  });
+  const css = HEADING_CSS + `.roll{animation:roll 9s cubic-bezier(.2,.8,.2,1) infinite}@keyframes roll{0%{transform:translateY(0)}18%,94%{transform:translateY(var(--y))}100%{transform:translateY(0)}}` +
+    `.fill{animation:fill 5s infinite}@keyframes fill{0%{opacity:0}4%,100%{opacity:1}}`;
+  return svg(h, css, body + border(h), `${repos} public repositories, ${languages.length} languages, ${sites} sites live. Main languages: ${languages.slice(0, 6).map(([l]) => l).join(", ")}`);
+}
+
 function contact() {
   const h = 268, pitch = 10, text = "SAY HELLO";
   const smile = [" ####### ", "#       #", "# #   # #", "# #   # #", "#       #", "# #   # #", "#  ###  #", "#       #", " ####### "];
@@ -300,8 +331,18 @@ async function get(url) {
 
 async function load() {
   const avatar = await get(`https://github.com/${USERNAME}.png?size=300`);
+  // shortcut: one page of 100 repositories, paginate when there are more.
+  const repos = (await (await get(`https://api.github.com/users/${USERNAME}/repos?per_page=100`)).json()).filter((r) => !r.fork);
+  const bytes = {};
+  for (const repo of repos) {
+    if (SKIP_LANGUAGES.includes(repo.name)) continue;
+    for (const [lang, size] of Object.entries(await (await get(repo.languages_url)).json())) bytes[lang] = (bytes[lang] ?? 0) + size;
+  }
   return {
     avatar: `data:${avatar.headers.get("content-type")};base64,${Buffer.from(await avatar.arrayBuffer()).toString("base64")}`,
+    repos: repos.length,
+    sites: repos.filter((r) => r.homepage).length,
+    languages: Object.entries(bytes).sort((a, b) => b[1] - a[1]),
   };
 }
 
@@ -313,6 +354,7 @@ export function build(data) {
     "projects.svg": strip("02", "PROJECTS"),
     ...Object.fromEntries(PROJECTS.map((p, i) => [`project-${p.slug}.svg`, project(p, i)])),
     "stack.svg": stack(),
+    "numbers.svg": numbers(data),
     "contact.svg": contact(),
     ...Object.fromEntries(BUTTONS.map((b) => [`btn-${b.toLowerCase()}.svg`, button(b)])),
   };
