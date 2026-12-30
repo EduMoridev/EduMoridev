@@ -21,6 +21,47 @@ const ROLES = [
 ];
 const TICKER = ["NEXT.JS", "TYPESCRIPT", "REACT", "JAVA", "SPRING BOOT", "RUST"];
 
+const ABOUT = [
+  "I am the co-founder and front-end developer at Kronos, a startup building software that unifies scheduling platforms into one place.",
+  "I work mainly with Next.js and TypeScript. When a project needs it, I also build back-end services with Java and Spring Boot.",
+  "Outside Kronos, I build landing pages and company websites as a freelancer, from layout to deployment on Vercel. I am studying Software Engineering.",
+];
+
+// One panel each: project-<slug>.svg. Descriptions fit about 58 characters.
+const PROJECTS = [
+  { slug: "kronos", name: "Kronos", text: "Unified scheduling platform. I built the entire front end.", tags: ["Next.js", "TypeScript", "REST API"],
+    icon: [".#.....#.", "#########", "#########", "#.......#", "#.#.#.#.#", "#.......#", "#.#.#.#.#", "#.......#", "#########"] },
+  { slug: "usantossfps", name: "UsantossFps", text: "Website for a PC and mobile game optimization service.", tags: ["Freelance", "Next.js", "TypeScript", "Vercel"],
+    icon: [".....##..", "....##...", "...##....", "..##.....", ".#######.", ".....##..", "....##...", "...##....", "..##....."] },
+  { slug: "spring-auth", name: "Spring Auth", text: "Authentication with Spring Boot and Next.js.", tags: ["Java", "Spring Boot", "Next.js"],
+    icon: ["..#####..", ".##...##.", ".#.....#.", ".#.....#.", "#########", "####.####", "###...###", "####.####", "#########"] },
+  { slug: "penal-fronteira", name: "Penal Fronteira Calculator", text: "Real-time sentence calculator for FiveM roleplay servers.", tags: ["Next.js", "JavaScript"],
+    icon: [".#######.", ".#.....#.", ".#.###.#.", ".#.....#.", ".#######.", ".##.#.##.", ".#######.", ".##.#.##.", ".#######."] },
+  { slug: "store-inventory", name: "Store Inventory", text: "Command-line product catalog with text and CSV files.", tags: ["C"],
+    icon: ["..#####..", ".#..#..#.", "#...#...#", "#########", "#.......#", "#..###..#", "#.......#", "#.......#", "#########"] },
+  { slug: "zsl-installer", name: "ZSL Installer", text: "Installer for ZeroStackLabs.", tags: ["PowerShell"],
+    icon: ["....#....", "....#....", "....#....", ".#..#..#.", "..#.#.#..", "...###...", "....#....", "#.......#", "#########"] },
+];
+
+const STACK = [
+  ["FRONT-END", ["Next.js", "TypeScript", "React", "Vite", "Tailwind CSS", "JavaScript", "HTML", "CSS"]],
+  ["BACK-END", ["Java", "Spring Boot", "Node.js", "REST API"]],
+  ["SYSTEMS", ["Rust", "C", "PowerShell", "Python"]],
+  ["IDEs", ["VS Code", "Visual Studio", "IntelliJ IDEA", "PyCharm", "Cursor", "Antigravity"]],
+  ["TOOLS", ["Git", "GitHub", "GitHub Actions", "Docker", "Maven", "Vercel", "Figma", "Apidog", "Miro", "Trello", "Agile methodology"]],
+];
+// Candidates for the list above. Only add what you can explain in an interview:
+// technical recruiters ask about whatever is highlighted.
+//
+// BACK-END   PostgreSQL, MySQL, JPA, Hibernate, JWT, Spring Security
+//            (databases are the biggest gap today: Kronos stores bookings somewhere,
+//            and that is the first question back-end recruiters ask)
+// TESTING    JUnit, Jest, Vitest, Testing Library
+//            (few juniors write tests; those who do stand out)
+// TOOLS      Linux, Postman, Insomnia, Scrum, Kanban
+//            ("Scrum" or "Kanban" says more than "Agile methodology")
+
+const CONTACT = ["Open to junior developer or software engineer roles,", "full-time (CLT) or contract (PJ).", "Reach me on LinkedIn or by email."];
 const BUTTONS = ["PORTFOLIO", "LINKEDIN", "EMAIL"]; // btn-<name>.svg; the links live in README.md
 
 // Palette: greys only.
@@ -100,6 +141,25 @@ const svg = (h, css, body, label, w = W, bg = BG) =>
   `@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>` +
   `<rect width="${w}" height="${h}" rx="15" fill="${bg}"/>${body}</svg>`;
 
+// Section heading: number, LED title and a line with a travelling light.
+function heading(num, title) {
+  const x = PAD + 46, from = x + (title.length * 6 - 1) * 5 + 24;
+  return mono(num, PAD, 59, 20, MUTED) + leds(textRows(title), x, 34, 5, { cls: "wave", step: 0.04 }) +
+    `<path d="M${from} 52H${W - PAD}" stroke="${LINE}" stroke-width="2"/>` +
+    `<path class="trail" d="M${from} 52H${W - PAD}" stroke="${INK}" stroke-width="2" pathLength="100" stroke-dasharray="12 100" stroke-dashoffset="12"/>`;
+}
+const HEADING_CSS = `.trail{animation:trail 4s ease-in-out infinite}@keyframes trail{from{stroke-dashoffset:12}to{stroke-dashoffset:-100}}`;
+
+function wrap(text, max) {
+  const lines = [""];
+  for (const word of text.split(" ")) {
+    const last = lines.length - 1;
+    if (lines[last] && lines[last].length + 1 + word.length > max) lines.push(word);
+    else lines[last] += (lines[last] ? " " : "") + word;
+  }
+  return lines;
+}
+
 // ------------------------------ panels ------------------------------
 function hero(avatar) {
   const h = 430, width = 451, ax = 522, ay = 52, size = 326;
@@ -163,6 +223,66 @@ function ticker() {
   return svg(h, css, body, TICKER.join(", "), W, INK);
 }
 
+function about() {
+  const fs = 19, lh = 31, cw = fs * CHAR;
+  const lines = ABOUT.flatMap((p, i) => [...(i ? [""] : []), ...wrap(p, Math.floor((W - 2 * PAD) / cw))]);
+  let y = 128, t = 0.4, out = "", end;
+  for (const line of lines) {
+    if (!line) { y += lh * 0.55; continue; }
+    const dur = n(line.length * 0.011);
+    out += mono(line, PAD, y, fs, "#ededed") +
+      `<g class="type" style="--w:${n(line.length * cw)}px;animation-duration:${dur}s;animation-delay:${n(t)}s;animation-timing-function:steps(${line.length})"><rect x="${PAD}" y="${n(y - 20)}" width="${W}" height="${lh - 3}" fill="${BG}"/><rect class="caret" style="animation-duration:${dur}s;animation-delay:${n(t)}s" x="${PAD}" y="${n(y - 17)}" width="11" height="22" fill="${INK}" opacity="0"/></g>`;
+    end = [PAD + line.length * cw + 6, y];
+    t += dur + 0.05; y += lh;
+  }
+  const h = Math.round(y + 14);
+  const css = HEADING_CSS + `.type{transform:translateX(${W}px);animation:type 1s backwards}@keyframes type{from{transform:none}99.9%{transform:translateX(var(--w))}}.caret{animation:caret 1s}@keyframes caret{0%,99%{opacity:1}}`;
+  return svg(h, css, heading("01", "ABOUT") + `<rect class="blink" x="${n(end[0])}" y="${n(end[1] - 17)}" width="11" height="22" fill="${INK}"/>` +
+    `<clipPath id="c"><rect width="${W - 4}" height="${h}"/></clipPath><g clip-path="url(#c)">${out}</g>` + border(h), ABOUT.join(" "));
+}
+
+const strip = (num, title) => svg(104, HEADING_CSS, heading(num, title) + border(104), title);
+
+function project({ name, text, tags, icon }, i) {
+  const h = 148, pitch = 8, x = 144;
+  const css = `.led{animation:led 2.4s ease-in-out infinite}@keyframes led{0%,55%,100%{opacity:1}25%{opacity:.25}}` +
+    `.go{animation:go 2.4s ease-in-out infinite}@keyframes go{0%,60%,100%{transform:none}30%{transform:translate(6px,-6px)}}`;
+  const body = board("i", PAD - 8, 38, 9, 9, pitch) + leds(icon.map((r) => r.replace(/\./g, " ")), PAD - 8, 38, pitch, { cls: "led", step: 0.12, phase: n(i * 0.3) }) +
+    mono(name, x, 56, 29, INK, 'font-weight="700"') + mono(text, x, 89, 18, "#d4d4d4") + mono(tags.join("  /  "), x, 120, 17, MUTED) +
+    `<path class="go" d="M812 62L832 42M815 42H832V59" fill="none" stroke="${INK}" stroke-width="3.5"/>` + border(h);
+  return svg(h, css, body, `${name}: ${text}`);
+}
+
+function stack() {
+  const fs = 18, x0 = 180, ph = 38, step = 0.17, count = STACK.reduce((sum, [, items]) => sum + items.length, 0);
+  let y = 112, i = 0, body = heading("03", "STACK");
+  for (const [label, items] of STACK) {
+    body += mono(label, PAD, y + 25, 17, MUTED);
+    let x = x0;
+    for (const item of items) {
+      const w = item.length * fs * CHAR + 28;
+      if (x + w > W - PAD + 10) { x = x0; y += ph + 10; }
+      const delay = `style="animation-delay:${n(i++ * step)}s"`;
+      body += `<rect class="pill" ${delay} x="${n(x)}" y="${y}" width="${n(w)}" height="${ph}" rx="8" fill="#161616" stroke="#4a4a4a" stroke-width="1.5"/>` +
+        mono(item, x + 14, y + 25, fs, "#f0f0f0", `class="ink" ${delay}`);
+      x += w + 10;
+    }
+    y += ph + 24;
+  }
+  const h = y + 14, dur = n(count * step + 1);
+  const css = HEADING_CSS + `.pill{animation:pill ${dur}s infinite}@keyframes pill{0%,14%,100%{fill:#161616}3%,8%{fill:#fff}}.ink{animation:ink ${dur}s infinite}@keyframes ink{0%,1.5%,11%,100%{fill:#f0f0f0}1.6%,10.9%{fill:#000}}`;
+  return svg(h, css, body + border(h), STACK.map(([label, items]) => `${label}: ${items.join(", ")}`).join(". "));
+}
+
+function contact() {
+  const h = 268, pitch = 10, text = "SAY HELLO";
+  const smile = [" ####### ", "#       #", "# #   # #", "# #   # #", "#       #", "# #   # #", "#  ###  #", "#       #", " ####### "];
+  const body = board("c", PAD, 40, text.length * 6 - 1, 7, pitch, "#e8e8e8") + leds(textRows(text), PAD, 40, pitch, { fill: BG, cls: "wave", step: 0.04 }) +
+    `<g class="nod">${leds(smile, 694, 58, 16, { fill: BG })}</g>` + CONTACT.map((line, i) => mono(line, PAD, 160 + i * 31, 19, BG)).join("") + edge(h);
+  const css = `.nod{transform-origin:766px 130px;animation:nod 4s ease-in-out infinite}@keyframes nod{0%,50%,100%{transform:none}10%,30%{transform:rotate(-9deg)}20%,40%{transform:rotate(9deg)}}`;
+  return svg(h, css, body, CONTACT.join(" "), W, INK);
+}
+
 function button(label) {
   const w = 280, h = 76, fs = 23, tw = label.length * fs * CHAR, x = (w - tw - 30) / 2;
   const css = `.go{animation:go 2s ease-in-out infinite}@keyframes go{0%,60%,100%{transform:none}30%{transform:translate(4px,-4px)}}`;
@@ -189,6 +309,11 @@ export function build(data) {
   return {
     "hero.svg": hero(data.avatar),
     "ticker.svg": ticker(),
+    "about.svg": about(),
+    "projects.svg": strip("02", "PROJECTS"),
+    ...Object.fromEntries(PROJECTS.map((p, i) => [`project-${p.slug}.svg`, project(p, i)])),
+    "stack.svg": stack(),
+    "contact.svg": contact(),
     ...Object.fromEntries(BUTTONS.map((b) => [`btn-${b.toLowerCase()}.svg`, button(b)])),
   };
 }
