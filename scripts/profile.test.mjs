@@ -1,5 +1,6 @@
 // Run with: node --test
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { build, parseCalendar, snakePath } from "./profile.mjs";
 
@@ -35,4 +36,10 @@ test("panels are complete and greyscale only", () => {
       assert.ok(r === g && g === b, `${name} uses #${hex}`);
     }
   }
+});
+
+test("README uses only panels that exist", () => {
+  const used = [...readFileSync(new URL("../README.md", import.meta.url), "utf8").matchAll(/\/output\/([\w-]+\.svg)/g)].map((m) => m[1]);
+  assert.ok(used.length);
+  assert.deepEqual([...new Set(used)].filter((name) => !files[name]), []);
 });
