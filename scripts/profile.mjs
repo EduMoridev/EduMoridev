@@ -74,6 +74,7 @@ const OFF = "#1f1f1f"; // LED turned off
 const LINE = "#333333";
 const MUTED = "#a3a3a3";
 const INK = "#ffffff";
+const LEVELS = [OFF, "#5c5c5c", "#8a8a8a", "#b8b8b8", "#e6e6e6"]; // contribution levels 0-4
 // ==========================================================================
 
 const W = 880;
@@ -305,6 +306,68 @@ function numbers({ repos, sites, languages }) {
   return svg(h, css, body + border(h), `${repos} public repositories, ${languages.length} languages, ${sites} sites live. Main languages: ${languages.slice(0, 6).map(([l]) => l).join(", ")}`);
 }
 
+// Closed walk over the calendar that eats every active day: always goes to the nearest one left.
+export function snakePath(days) {
+  const left = new Set(days.filter((d) => d.level > 0).map((d) => `${d.week},${d.day}`));
+  const start = [-2, 3], path = [start], eaten = new Map();
+  let [x, y] = start;
+  const walk = (tx, ty) => {
+    while (x !== tx || y !== ty) {
+      if (x !== tx) x += Math.sign(tx - x); else y += Math.sign(ty - y);
+      path.push([x, y]);
+      if (left.delete(`${x},${y}`)) eaten.set(`${x},${y}`, path.length - 1);
+    }
+  };
+  while (left.size) {
+    let best, distance = Infinity;
+    for (const key of left) {
+      const [cx, cy] = key.split(",").map(Number), d = Math.abs(cx - x) + Math.abs(cy - y);
+      if (d < distance) [best, distance] = [[cx, cy], d];
+    }
+    walk(...best);
+  }
+  const done = path.length - 1;
+  walk(x, -2); walk(start[0], -2); walk(...start); // back home above the calendar
+  return { path, eaten, done };
+}
+
+function activity(days) {
+  const pitch = 15, size = 12, weeks = Math.max(...days.map((d) => d.week)) + 1;
+  const x0 = (W - weeks * pitch + 3) / 2, y0 = 126, h = y0 + 7 * pitch + 56;
+  const { path, eaten, done } = snakePath(days);
+  const steps = path.length - 1, tick = 0.075, dur = n(steps * tick), at = (k) => +((k / steps) * 100).toFixed(3);
+  let css = HEADING_CSS + `.glow{animation:glow 4s ease-in-out infinite}@keyframes glow{0%,16%,100%{fill:${OFF}}8%{fill:#3d3d3d}}`;
+
+  // Only turning points are needed, the browser interpolates the straight parts.
+  const frames = path.map(([x, y], k) => {
+    const a = path[k - 1], b = path[k + 1];
+    if (a && b && b[0] - x === x - a[0] && b[1] - y === y - a[1]) return "";
+    return `${at(k)}%{transform:translate(${n(x0 + x * pitch)}px,${n(y0 + y * pitch)}px)}`;
+  }).join("");
+  css += `.snake{transform:translate(-40px,0);animation:snake ${dur}s linear infinite}@keyframes snake{${frames}}`;
+
+  let cells = "", months = "", month = "", lastX = -99;
+  for (const { week, day, level, date } of days) {
+    const x = n(x0 + week * pitch), y = y0 + day * pitch, key = `${week},${day}`;
+    cells += `<rect class="glow" style="animation-delay:${n(week * 0.05)}s" x="${x}" y="${y}" width="${size}" height="${size}" rx="3" fill="${OFF}"/>`;
+    if (eaten.has(key)) {
+      const k = eaten.get(key), id = `e${week}_${day}`;
+      css += `.${id}{animation:${id} ${dur}s linear infinite}@keyframes ${id}{0%,${at(k)}%{opacity:1}${at(k + 0.5)}%,${at(done + (steps - done) * 0.2)}%{opacity:0}100%{opacity:1}}`;
+      cells += `<rect class="${id}" x="${x}" y="${y}" width="${size}" height="${size}" rx="3" fill="${LEVELS[level]}"/>`;
+    }
+    const name = new Date(`${date}T12:00:00Z`).toLocaleString("en", { month: "short", timeZone: "UTC" });
+    if (day === 0 && name !== month) {
+      month = name;
+      if (x - lastX > 45 && x < W - PAD - 24) { months += mono(name, x, y0 + 7 * pitch + 20, 15, MUTED); lastX = x; }
+    }
+  }
+  const snake = Array.from({ length: 7 }, (_, i) => {
+    const inset = i * 0.6;
+    return `<rect class="snake" style="animation-delay:${n(i * tick - dur)}s" x="${n(inset - 1)}" y="${n(inset - 1)}" width="${n(size + 2 - 2 * inset)}" height="${n(size + 2 - 2 * inset)}" rx="4" fill="${INK}" stroke="${BG}"/>`;
+  }).reverse().join("");
+  return svg(h, css, heading("05", "ACTIVITY") + months + cells + snake + border(h), "Contribution activity over the last year, eaten by a snake");
+}
+
 function contact() {
   const h = 268, pitch = 10, text = "SAY HELLO";
   const smile = [" ####### ", "#       #", "# #   # #", "# #   # #", "#       #", "# #   # #", "#  ###  #", "#       #", " ####### "];
@@ -329,6 +392,16 @@ async function get(url) {
   return res;
 }
 
+export function parseCalendar(html) {
+  const attr = (tag, name) => new RegExp(`${name}="([^"]+)"`).exec(tag)?.[1];
+  const days = [...html.matchAll(/<td[^>]*ContributionCalendar-day[^>]*>/g)].map(([tag]) => {
+    const [, day, week] = /contribution-day-component-(\d+)-(\d+)/.exec(tag) ?? [];
+    return { week: +week, day: +day, level: +attr(tag, "data-level"), date: attr(tag, "data-date") };
+  }).filter((d) => d.date);
+  if (!days.length) throw new Error("contribution calendar not found: GitHub probably changed the page");
+  return days;
+}
+
 async function load() {
   const avatar = await get(`https://github.com/${USERNAME}.png?size=300`);
   // shortcut: one page of 100 repositories, paginate when there are more.
@@ -340,6 +413,7 @@ async function load() {
   }
   return {
     avatar: `data:${avatar.headers.get("content-type")};base64,${Buffer.from(await avatar.arrayBuffer()).toString("base64")}`,
+    days: parseCalendar(await (await get(`https://github.com/users/${USERNAME}/contributions`)).text()),
     repos: repos.length,
     sites: repos.filter((r) => r.homepage).length,
     languages: Object.entries(bytes).sort((a, b) => b[1] - a[1]),
@@ -355,6 +429,7 @@ export function build(data) {
     ...Object.fromEntries(PROJECTS.map((p, i) => [`project-${p.slug}.svg`, project(p, i)])),
     "stack.svg": stack(),
     "numbers.svg": numbers(data),
+    "activity.svg": activity(data.days),
     "contact.svg": contact(),
     ...Object.fromEntries(BUTTONS.map((b) => [`btn-${b.toLowerCase()}.svg`, button(b)])),
   };
